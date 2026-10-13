@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0c">
+  <meta name="robots" content="noindex,nofollow">
+  <title>panel / k6r8</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main id="login-view" class="login-view">
+    <a class="admin-brand" href="/"><span class="admin-mark">k<span>6</span>r8</span><span class="admin-brand-dot"></span></a>
+    <div class="login-card">
+      <div class="login-icon">⌘</div>
+      <p class="admin-eyebrow">prywatna przestrzeń / 01</p>
+      <h1>miło cię widzieć<span>.</span></h1>
+      <p class="login-description">Zaloguj się, żeby zarządzać swoim portfolio.</p>
+      <form id="login-form">
+        <label for="password">hasło administratora</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="wpisz hasło" required autofocus>
+        <button class="admin-button admin-button-primary" type="submit"><span>zaloguj się</span><span>↗</span></button>
+        <p class="form-message" id="login-message" role="status"></p>
+      </form>
+      <p class="login-footnote">k6r8.space <span>·</span> control room</p>
+    </div>
+    <a class="back-home" href="/">← wróć na stronę</a>
+  </main>
+
+  <main id="dashboard-view" class="dashboard-view" hidden>
+    <aside class="sidebar">
+      <a class="admin-brand" href="/"><span class="admin-mark">k<span>6</span>r8</span><span class="admin-brand-dot"></span></a>
+      <p class="sidebar-caption">WORKSPACE</p>
+      <a class="sidebar-link is-active" href="#overview"><span class="sidebar-icon">▦</span> przegląd <span class="sidebar-shortcut">01</span></a>
+      <a class="sidebar-link" href="#projects-panel"><span class="sidebar-icon">◇</span> projekty <span class="sidebar-shortcut" id="sidebar-count">03</span></a>
+      <div class="sidebar-bottom"><div class="admin-profile"><span class="profile-avatar">k</span><div><strong>k6r8</strong><small>administrator</small></div><span class="profile-status"></span></div><button class="sidebar-logout" id="logout-button" type="button">wyloguj ↗</button></div>
+    </aside>
+    <section class="dashboard-main">
+      <header class="dashboard-topbar"><div class="breadcrumb"><span>k6r8</span><b>/</b><span>control room</span></div><div class="topbar-right"><span class="live-pill"><i></i> system online</span><a href="/" target="_blank" rel="noreferrer">zobacz stronę ↗</a></div></header>
+      <div class="dashboard-content" id="overview">
+        <div class="dashboard-heading"><div><p class="admin-eyebrow">wtorek, 13 października 2026 <span class="heading-slash">/</span> dashboard</p><h1>twój warsztat<span>.</span></h1><p class="dashboard-subtitle">Tutaj zarządzasz tym, co pokazujesz światu.</p></div><button class="admin-button admin-button-primary add-project-button" id="add-project" type="button"><span>＋ nowy projekt</span></button></div>
+        <div class="stat-grid"><article class="stat-card"><span class="stat-label">wszystkie projekty</span><div class="stat-bottom"><strong id="stat-total">03</strong><span class="stat-symbol">◫</span></div><span class="stat-foot">zapisane w portfolio</span></article><article class="stat-card"><span class="stat-label">opublikowane</span><div class="stat-bottom"><strong id="stat-published">03</strong><span class="stat-symbol symbol-green">↗</span></div><span class="stat-foot">widoczne na stronie</span></article><article class="stat-card"><span class="stat-label">wersje robocze</span><div class="stat-bottom"><strong id="stat-drafts">00</strong><span class="stat-symbol">✎</span></div><span class="stat-foot">tylko dla ciebie</span></article></div>
+        <section class="projects-panel" id="projects-panel"><div class="panel-heading"><div><p class="admin-eyebrow">CONTENT MANAGER / 01</p><h2>projekty <span id="project-panel-count">03</span></h2></div><div class="panel-controls"><label class="search-field"><span>⌕</span><input type="search" id="project-search" placeholder="szukaj projektu" aria-label="Szukaj projektu"></label><select id="visibility-filter" aria-label="Filtruj widoczność"><option value="all">wszystkie</option><option value="published">opublikowane</option><option value="draft">wersje robocze</option></select></div></div><div class="project-list" id="project-list"><div class="admin-loading">pobieranie projektów...</div></div><div class="panel-foot"><span><i class="foot-dot"></i> zapis działa przez serwer</span><span>zmiany odświeżą stronę publiczną</span></div></section>
+        <footer class="dashboard-footer"><span>k6r8 / control room</span><span>buduj. testuj. poprawiaj.</span></footer>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="editor-dialog" id="editor-dialog">
+    <div class="editor-header"><div><p class="admin-eyebrow" id="editor-eyebrow">CONTENT / NEW ENTRY</p><h2 id="editor-title">nowy projekt<span>.</span></h2></div><button class="editor-close" id="editor-close" type="button" aria-label="Zamknij">×</button></div>
+    <form id="project-form" class="project-form" enctype="multipart/form-data">
+      <input type="hidden" name="id" id="field-id">
+      <div class="form-grid"><div class="field field-wide"><label for="field-title">nazwa projektu <b>*</b></label><input id="field-title" name="title" maxlength="100" placeholder="np. moje nowe narzędzie" required></div><div class="field"><label for="field-category">kategoria</label><input id="field-category" name="category" maxlength="60" placeholder="web design"></div><div class="field"><label for="field-status">status</label><select id="field-status" name="status"><option>w budowie</option><option>eksperyment</option><option>ukończony</option><option>archiwum</option></select></div><div class="field field-wide"><label for="field-summary">krótki opis <b>*</b></label><input id="field-summary" name="summary" maxlength="240" placeholder="jedno zdanie, które pojawi się na karcie" required></div><div class="field field-wide"><label for="field-description">pełny opis</label><textarea id="field-description" name="description" rows="4" maxlength="5000" placeholder="co to za projekt, jak działa i co w nim zrobiłeś"></textarea></div><div class="field field-wide"><label for="field-tags">technologie / tagi</label><input id="field-tags" name="tags" placeholder="python, html, javascript (oddziel przecinkami)"></div><div class="field"><label for="field-year">rok</label><input id="field-year" name="year" maxlength="12" placeholder="2026"></div><div class="field"><label for="field-theme">kolor podglądu</label><select id="field-theme" name="theme"><option value="lime">limonkowy</option><option value="blue">niebieski</option><option value="violet">fioletowy</option><option value="orange">pomarańczowy</option></select></div><div class="field field-wide"><label for="field-image">obraz / screenshot projektu</label><input id="field-image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small>JPG, PNG, WEBP lub GIF · maks. 5 MB. Nowy obraz zastąpi poprzedni.</small><div id="current-image" class="current-image" hidden></div></div><div class="field field-wide"><label for="field-url">link do działającego projektu</label><input id="field-url" name="url" type="url" placeholder="https://..."></div><div class="field field-wide"><label for="field-github">link do kodu / repozytorium</label><input id="field-github" name="github" type="url" placeholder="https://github.com/..."></div></div>
+      <div class="form-options"><label class="check-option"><input type="checkbox" id="field-featured" name="featured"><span class="fake-check"></span><span><strong>wyróżnij projekt</strong><small>pokaż go jako jeden z pierwszych</small></span></label><label class="check-option"><input type="checkbox" id="field-published" name="published" checked><span class="fake-check"></span><span><strong>opublikuj projekt</strong><small>projekt będzie widoczny publicznie</small></span></label></div>
+      <p class="form-message" id="editor-message" role="status"></p><div class="editor-actions"><button class="admin-button admin-button-ghost" id="cancel-editor" type="button">anuluj</button><button class="admin-button admin-button-primary" type="submit" id="save-project"><span>zapisz projekt</span><span>↗</span></button></div>
+    </form>
+  </dialog>
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
