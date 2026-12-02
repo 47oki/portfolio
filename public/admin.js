@@ -170,7 +170,11 @@
     saving = true;
     editorMessage.textContent = '';
     const saveButton = document.querySelector('#save-project');
+    const saveLabel = saveButton.querySelector('span');
+    const originalSaveLabel = saveLabel?.textContent || 'zapisz projekt';
     saveButton.disabled = true;
+    saveButton.setAttribute('aria-busy', 'true');
+    if (saveLabel) saveLabel.textContent = 'zapisywanie...';
     const data = new FormData(projectForm);
     const id = data.get('id');
     if (!data.get('year')) data.set('year', String(new Date().getFullYear()));
@@ -187,16 +191,30 @@
     } finally {
       saving = false;
       saveButton.disabled = false;
+      saveButton.removeAttribute('aria-busy');
+      if (saveLabel) saveLabel.textContent = originalSaveLabel;
     }
   });
 
-  document.querySelector('#logout-button').addEventListener('click', async () => {
+  // Ctrl/Cmd+S zapisuje formularz. Ctrl/Cmd+A pozostaje natywnym zaznaczaniem tekstu.
+  document.addEventListener('keydown', (event) => {
+    const isSaveShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's';
+    if (!isSaveShortcut || !editor.open) return;
+    event.preventDefault();
+    if (!saving) projectForm.requestSubmit();
+  });
+
+  async function logout() {
     try { await request('/api/logout', { method: 'POST' }); } catch { /* cookie may already be expired */ }
     projects = [];
+    if (editor.open) editor.close();
     showLogin();
     document.querySelector('#password').value = '';
     loginMessage.textContent = '';
-  });
+    flash('wylogowano');
+  }
+  document.querySelector('#logout-button').addEventListener('click', logout);
+  document.querySelector('#topbar-logout').addEventListener('click', logout);
 
   // Keep the displayed date correct instead of relying on a hard-coded day.
   const now = new Date();
