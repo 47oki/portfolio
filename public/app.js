@@ -29,6 +29,8 @@
   function renderProjects() {
     const filtered = projects.filter((project) => activeFilter === 'all' || categoryKey(project) === activeFilter);
     count.textContent = String(filtered.length).padStart(2, '0');
+    const allCount = document.querySelector('#all-project-count');
+    if (allCount) allCount.textContent = String(projects.length).padStart(2, '0');
     if (!filtered.length) {
       grid.innerHTML = `<div class="empty-projects">${projects.length ? 'w tej kategorii jeszcze nic nie ma.' : 'portfolio dopiero nabiera kształtu. nowe projekty pojawią się tutaj.'}</div>`;
       return;
@@ -38,7 +40,7 @@
 
   async function loadProjects() {
     try {
-      const response = await fetch('/api/projects', { headers: { Accept: 'application/json' } });
+      const response = await fetch('/api/projects', { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('Błąd pobierania');
       projects = await response.json();
       renderProjects();
