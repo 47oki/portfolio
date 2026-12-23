@@ -97,8 +97,16 @@
     const index = rooms.indexOf(room);
     document.querySelector('#current-location').textContent = 'room ' + String(index + 1).padStart(2,'0') + ' / ' + room;
     document.querySelector('#room-counter').textContent = String(index + 1).padStart(2,'0') + ' / 06';
-    document.querySelector('#prev-room').disabled = index === 0;
-    document.querySelector('#next-room').disabled = index === rooms.length - 1;
+    const previousLabel = document.querySelector('#prev-room-label');
+    const nextLabel = document.querySelector('#next-room-label');
+    const previousButton = document.querySelector('#prev-room');
+    const nextButton = document.querySelector('#next-room');
+    previousButton.disabled = index === 0;
+    nextButton.disabled = index === rooms.length - 1;
+    previousLabel.textContent = index === 0 ? 'początek' : labels[index - 1];
+    nextLabel.textContent = index === rooms.length - 1 ? 'koniec' : labels[index + 1];
+    previousButton.setAttribute('aria-label', index === 0 ? 'jesteś na pierwszym pokoju' : 'wróć do pokoju ' + labels[index - 1]);
+    nextButton.setAttribute('aria-label', index === rooms.length - 1 ? 'to ostatni pokój' : 'przejdź do pokoju ' + labels[index + 1]);
     closeMap();
     if (updateHash && location.hash !== '#' + room) history.pushState({room},'', '#' + room);
     document.querySelector('.room-stage').scrollTop = 0;
