@@ -140,3 +140,17 @@ button,a,input{touch-action:manipulation}
   .diagnostic-cell>span{margin-bottom:3px}
   .entry-system .enter-button{min-height:42px;padding:10px 13px}
 }
+
+
+/* safari / ios: explicitly retain the dark blue visual system */
+:root{color-scheme:dark supported}
+html,body{background-color:#07090d!important;color:#f1f5fb}
+.entry,.entry-diagnostics,.diagnostic-cell{color-scheme:dark;background-color:#05080e}
+.entry-diagnostics{background-color:#080e18}
+.diagnostic-cell strong{color:#e4effb}
+.entry-system-title h1 span,.diagnostic-head #diagnostic-state,.entry-system .enter-button b{color:#55aaff}
+@media (prefers-color-scheme:light){
+  :root{color-scheme:dark}
+  html,body,.entry{background-color:#07090d!important;color:#f1f5fb}
+  .entry-diagnostics{background-color:#080e18}
+}
