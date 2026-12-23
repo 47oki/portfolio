@@ -27,7 +27,7 @@
     const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
     set('entry-cpu', navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' logical cores' : 'not exposed');
     set('entry-memory', navigator.deviceMemory ? '≈ ' + navigator.deviceMemory + ' GB' : 'not exposed');
-    set('entry-resolution', (screen.width || '?') + ' × ' + (screen.height || '?'));
+    set('entry-resolution', Math.round((screen.width || 0) * (window.devicePixelRatio || 1)) + ' × ' + Math.round((screen.height || 0) * (window.devicePixelRatio || 1)) + ' px');
     set('entry-browser', browser + ' / ' + platform);
     set('entry-viewport', window.innerWidth + ' × ' + window.innerHeight + ' / ' + (window.devicePixelRatio || 1) + 'x');
     set('entry-locale', (navigator.language || 'unknown') + ' / ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'));
