@@ -4,14 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07090d">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="k6r8.space — osobista przestrzeń projektów, eksperymentów i cyfrowych pomysłów.">
   <title>k6r8.space — personal space</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=20261223-3">
+  <script>
+  (() => {
+    const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    try {
+      const ua = navigator.userAgent || "";
+      const browser = /Edg\\//.test(ua) ? "Edge" : /CriOS/.test(ua) ? "Chrome iOS" : /FxiOS/.test(ua) ? "Firefox iOS" : /Firefox\\//.test(ua) ? "Firefox" : /Chrome\\//.test(ua) ? "Chrome" : /Safari\\//.test(ua) ? "Safari" : "Browser";
+      const platform = /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Other";
+      const cores = Number(navigator.hardwareConcurrency);
+      const memory = Number(navigator.deviceMemory);
+      const dpr = Number(window.devicePixelRatio) || 1;
+      const sw = Number(screen.width) || 0, sh = Number(screen.height) || 0;
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown";
+      put("entry-cpu", cores > 0 ? cores + " logical cores" : "not exposed by browser");
+      put("entry-memory", memory > 0 ? "≈ " + memory + " GB" : "not exposed by browser");
+      put("entry-resolution", Math.round(sw * dpr) + " × " + Math.round(sh * dpr) + " px");
+      put("entry-browser", browser + " / " + platform);
+      put("entry-viewport", (window.innerWidth || 0) + " × " + (window.innerHeight || 0) + " / " + dpr + "x");
+      put("entry-locale", (navigator.language || "unknown") + " / " + timezone);
+      const state = document.getElementById("diagnostic-state");
+      if (state) state.innerHTML = "<i></i> READY";
+    } catch (error) {
+      ["entry-cpu","entry-memory","entry-resolution","entry-browser","entry-viewport","entry-locale"].forEach(id => put(id, "unavailable"));
+      put("diagnostic-state", "PARTIAL");
+    }
+  })();
+  </script>
+  <script src="/app.js?v=20261223-3" defer></script>
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
