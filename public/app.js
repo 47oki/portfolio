@@ -16,8 +16,49 @@
   let projects = [];
   let activeFilter = 'all';
   let toastTimer;
+  renderDeviceDiagnostics();
+  loadProfile();
 
   const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  function renderDeviceDiagnostics() {
+    const ua = navigator.userAgent || '';
+    const browser = /Edg\\//.test(ua) ? 'Edge' : /Firefox\\//.test(ua) ? 'Firefox' : /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /Safari\\//.test(ua) ? 'Safari' : 'Unknown';
+    const platform = /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
+    const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+    set('entry-cpu', navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' logical cores' : 'not exposed');
+    set('entry-memory', navigator.deviceMemory ? '≈ ' + navigator.deviceMemory + ' GB' : 'not exposed');
+    set('entry-resolution', (screen.width || '?') + ' × ' + (screen.height || '?'));
+    set('entry-browser', browser + ' / ' + platform);
+    set('entry-viewport', window.innerWidth + ' × ' + window.innerHeight + ' / ' + (window.devicePixelRatio || 1) + 'x');
+    set('entry-locale', (navigator.language || 'unknown') + ' / ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'));
+    const state = document.querySelector('#diagnostic-state');
+    if (state) state.innerHTML = '<i></i> COMPLETE';
+  }
+  async function loadProfile() {
+    try {
+      const response = await fetch('/api/profile', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const profile = await response.json();
+      const setText = (id, value) => { const node = document.getElementById(id); if (node && value) node.textContent = value; };
+      setText('profile-name', profile.displayName || 'k6r8');
+      setText('profile-handle', '@' + (profile.username || 'k6r8'));
+      setText('profile-badge', profile.badge || 'CODE');
+      setText('profile-bio', profile.bio || '');
+      setText('profile-status', profile.status || 'building things');
+      setText('profile-location', profile.location || 'internet');
+      setText('profile-focus', profile.focus || 'code / ideas / design');
+      const avatar = document.getElementById('profile-avatar');
+      const fallback = document.getElementById('profile-avatar-fallback');
+      if (avatar && profile.avatar) {
+        avatar.src = profile.avatar;
+        avatar.hidden = false;
+        if (fallback) fallback.hidden = true;
+        avatar.addEventListener('error', () => { avatar.hidden = true; if (fallback) fallback.hidden = false; }, { once: true });
+      }
+      const tags = document.getElementById('profile-tags');
+      if (tags && Array.isArray(profile.tags)) tags.innerHTML = profile.tags.map(tag => '<span>' + escapeHTML(tag) + '</span>').join('');
+    } catch { /* use safe defaults when the public profile API is unavailable */ }
+  }
   const categoryKey = project => {
     const value = (project.category || '') + ' ' + (project.tags || []).join(' ');
     if (/web|html|css|javascript|ui|frontend/i.test(value)) return 'web';

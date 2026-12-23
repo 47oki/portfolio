@@ -2,12 +2,42 @@ import { httpError } from './http.js';
 import { DEFAULT_PROJECTS } from './default-projects.js';
 
 const PROJECTS_KEY = 'projects:v1';
+const PROFILE_KEY = 'profile:v1';
+const DEFAULT_PROFILE = { displayName: 'k6r8', username: 'k6r8', badge: 'CODE', bio: 'tworzę projekty, narzędzia i eksperymenty. sprawdzam pomysły w praktyce i uczę się przez budowanie.', status: 'building things', location: 'internet', focus: 'code / ideas / design', tags: ['code','design','experiments'], avatar: '' };
 const STORE_BINDING_NAME = 'K6R8_STORE';
 
 function storeFor(env) {
   const store = env?.[STORE_BINDING_NAME];
   if (!store) throw httpError('Brak bindingu Workers KV o nazwie K6R8_STORE. Skonfiguruj go w Cloudflare Pages.', 503);
   return store;
+}
+
+export async function getProfile(env) {
+  const store = storeFor(env);
+  const profile = await store.get(PROFILE_KEY, { type: 'json' });
+  return profile && typeof profile === 'object' ? profile : { ...DEFAULT_PROFILE };
+}
+
+export async function saveProfile(env, profile) {
+  const store = storeFor(env);
+  await store.put(PROFILE_KEY, JSON.stringify(profile));
+}
+
+export function cleanProfile(input, oldProfile, avatar = null) {
+  const username = text(input.username, 32).replace(/^@/, '').replace(/[^a-zA-Z0-9_.-]/g, '');
+  const tags = parseTags(input.tags);
+  return {
+    displayName: text(input.displayName, 60) || 'k6r8',
+    username: username || 'k6r8',
+    badge: text(input.badge, 24) || 'CODE',
+    bio: text(input.bio, 500),
+    status: text(input.status, 60),
+    location: text(input.location, 60),
+    focus: text(input.focus, 80),
+    tags: tags.slice(0, 10),
+    avatar: avatar || validHttpUrl(input.avatarUrl) || oldProfile?.avatar || '',
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 export async function getProjects(env) {
@@ -67,7 +97,7 @@ export function validHttpUrl(value) {
 
 export function cleanProject(input, oldProject = null, coverImage = null) {
   const title = text(input.title, 100) || 'nowy projekt';
-  const allowedThemes = ['lime', 'blue', 'violet', 'orange'];
+  const allowedThemes = ['blue'];
   const flag = (value) => value === 'true' || value === true || value === 'on';
   return {
     id: oldProject?.id || crypto.randomUUID(),
@@ -78,13 +108,13 @@ export function cleanProject(input, oldProject = null, coverImage = null) {
     description: text(input.description, 5000),
     tags: parseTags(input.tags),
     status: text(input.status, 40) || 'w budowie',
-    theme: allowedThemes.includes(input.theme) ? input.theme : 'lime',
+    theme: allowedThemes.includes(input.theme) ? input.theme : 'blue',
     year: text(input.year, 12) || String(new Date().getFullYear()),
     url: validHttpUrl(input.url),
     github: validHttpUrl(input.github),
     featured: flag(input.featured),
     published: flag(input.published),
-    coverImage: coverImage || oldProject?.coverImage || '',
+    coverImage: coverImage || validHttpUrl(input.imageUrl) || oldProject?.coverImage || '',
     createdAt: oldProject?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

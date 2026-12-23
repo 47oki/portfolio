@@ -11,6 +11,7 @@
   let projects = [];
   let toastTimer;
   let saving = false;
+  let profile = null;
 
   const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const pad = (value) => String(value).padStart(2, '0');
@@ -55,7 +56,7 @@
     try {
       await request('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
       showDashboard();
-      await loadProjects();
+      await Promise.all([loadProjects(), loadProfile()]);
     } catch (error) {
       loginMessage.textContent = error.message;
     } finally {
@@ -72,6 +73,24 @@
       if (error.status === 401) showLogin();
       projectList.innerHTML = `<div class="admin-loading">${escapeHTML(error.message)}</div>`;
     }
+  }
+
+  async function loadProfile() {
+    try {
+      profile = await request('/api/admin/profile');
+      document.querySelector('#profile-display-name').value = profile.displayName || '';
+      document.querySelector('#profile-username').value = profile.username || '';
+      document.querySelector('#profile-badge-input').value = profile.badge || '';
+      document.querySelector('#profile-bio-input').value = profile.bio || '';
+      document.querySelector('#profile-status-input').value = profile.status || '';
+      document.querySelector('#profile-location-input').value = profile.location || '';
+      document.querySelector('#profile-focus-input').value = profile.focus || '';
+      document.querySelector('#profile-tags-input').value = (profile.tags || []).join(', ');
+      document.querySelector('#profile-avatar-url').value = profile.avatar && !profile.avatar.startsWith('/uploads/') ? profile.avatar : '';
+      const preview = document.querySelector('#profile-current-avatar');
+      if (profile.avatar) { preview.hidden = false; preview.innerHTML = 'aktualny avatar <img src="' + escapeHTML(profile.avatar) + '" alt="podgląd avataru">'; }
+      else { preview.hidden = true; preview.textContent = ''; }
+    } catch (error) { if (error.status === 401) showLogin(); else flash(error.message); }
   }
 
   function renderProjects() {
@@ -117,7 +136,8 @@
     setField('field-description', project?.description || '');
     setField('field-tags', (project?.tags || []).join(', '));
     setField('field-year', project?.year || new Date().getFullYear());
-    setField('field-theme', project?.theme || 'lime');
+    setField('field-theme', project?.theme || 'blue');
+    setField('field-image-url', project?.coverImage && !project.coverImage.startsWith('/uploads/') ? project.coverImage : '');
     setField('field-url', project?.url || '');
     setField('field-github', project?.github || '');
     document.querySelector('#field-featured').checked = Boolean(project?.featured);
@@ -136,6 +156,25 @@
     document.querySelector('#field-title').focus();
   }
 
+  const profileDialog = document.querySelector('#profile-dialog');
+  document.querySelector('#edit-profile').addEventListener('click', async () => { await loadProfile(); profileDialog.showModal(); });
+  document.querySelector('#profile-editor-close').addEventListener('click', () => profileDialog.close());
+  document.querySelector('#profile-cancel').addEventListener('click', () => profileDialog.close());
+  profileDialog.addEventListener('click', event => { if (event.target === profileDialog) profileDialog.close(); });
+  document.querySelector('#profile-preview').addEventListener('click', () => window.open('/#entrance', '_blank', 'noopener'));
+  document.querySelector('#profile-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = document.querySelector('#save-profile');
+    const message = document.querySelector('#profile-message');
+    button.disabled = true; message.textContent = '';
+    const data = new FormData(form);
+    try {
+      profile = await request('/api/admin/profile', { method: 'PUT', body: data });
+      profileDialog.close(); flash('profil został zapisany');
+    } catch (error) { message.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
   document.querySelector('#add-project').addEventListener('click', () => openEditor());
   document.querySelector('#editor-close').addEventListener('click', () => editor.close());
   document.querySelector('#cancel-editor').addEventListener('click', () => editor.close());
@@ -178,7 +217,7 @@
     const data = new FormData(projectForm);
     const id = data.get('id');
     if (!data.get('year')) data.set('year', String(new Date().getFullYear()));
-    if (!data.get('theme')) data.set('theme', 'lime');
+    if (!data.get('theme')) data.set('theme', 'blue');
     data.set('featured', document.querySelector('#field-featured').checked ? 'true' : 'false');
     data.set('published', document.querySelector('#field-published').checked ? 'true' : 'false');
     try {
@@ -222,6 +261,6 @@
 
   request('/api/me').then(async () => {
     showDashboard();
-    await loadProjects();
+    await Promise.all([loadProjects(), loadProfile()]);
   }).catch(() => showLogin());
 })();

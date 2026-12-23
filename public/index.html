@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11110f">
+  <meta name="theme-color" content="#07090d">
   <meta name="description" content="k6r8.space — osobista przestrzeń projektów, eksperymentów i cyfrowych pomysłów.">
-  <title>k6r8.space — rooms</title>
+  <title>k6r8.space — personal space</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,13 +20,24 @@
 
   <section class="entry" id="entry" aria-label="wejście do k6r8.space">
     <div class="entry-top mono"><span>k6r8.space</span><span>private digital space / 2026</span></div>
-    <div class="entry-center">
-      <div class="entry-mark" aria-hidden="true"><span>k</span><i>6</i><span>r8</span><b></b></div>
-      <p class="entry-overline mono"><span class="live-dot"></span> przestrzeń dostępna</p>
-      <h1>everything starts<br>with <em>curiosity.</em></h1>
-      <p class="entry-copy">mały świat rzeczy, które tworzę, testuję i odkrywam.</p>
-      <button class="enter-button" id="enter-button" type="button"><span>wejdź do środka</span><b>↗</b></button>
-      <span class="entry-hint mono">press enter <span>or click</span></span>
+    <div class="entry-center entry-system">
+      <div class="entry-system-brand mono"><span>K6R8.SPACE</span><span>VISITOR SYSTEM / 01</span></div>
+      <div class="entry-system-title"><span class="system-kicker mono">INITIALIZING ENVIRONMENT</span><h1>WELCOME<span>_</span></h1><p>przygotowywanie sesji odwiedzającego</p></div>
+      <div class="entry-diagnostics">
+        <div class="diagnostic-head mono"><span>CLIENT DIAGNOSTICS</span><span id="diagnostic-state"><i></i> SCANNING</span></div>
+        <div class="diagnostic-grid">
+          <div class="diagnostic-cell"><span class="mono">PROCESSOR / THREADS</span><strong id="entry-cpu">detecting...</strong></div>
+          <div class="diagnostic-cell"><span class="mono">MEMORY / APPROX.</span><strong id="entry-memory">checking...</strong></div>
+          <div class="diagnostic-cell"><span class="mono">DISPLAY RESOLUTION</span><strong id="entry-resolution">checking...</strong></div>
+          <div class="diagnostic-cell"><span class="mono">BROWSER / PLATFORM</span><strong id="entry-browser">detecting...</strong></div>
+          <div class="diagnostic-cell"><span class="mono">VIEWPORT / DPR</span><strong id="entry-viewport">checking...</strong></div>
+          <div class="diagnostic-cell"><span class="mono">LANGUAGE / TIMEZONE</span><strong id="entry-locale">checking...</strong></div>
+        </div>
+        <div class="diagnostic-progress"><span></span></div>
+        <div class="diagnostic-foot mono"><span>LOCAL CLIENT CHECK / NO DATA STORED</span><span>READY WHEN YOU ARE</span></div>
+      </div>
+      <button class="enter-button" id="enter-button" type="button"><span>ENTER K6R8.SPACE</span><b>↵</b></button>
+      <span class="entry-hint mono">press enter <span>or click to continue</span></span>
     </div>
     <div class="entry-bottom mono"><span>PL / INTERNET</span><span class="entry-coordinate">52°13' N&nbsp; 21°00' E</span><span>EST. 2026</span></div>
     <div class="entry-frame frame-tl"></div><div class="entry-frame frame-br"></div>
@@ -56,15 +67,25 @@
       <section class="room is-active" data-room-panel="entrance" id="room-entrance">
         <div class="room-inner entrance-room">
           <div class="room-meta mono"><span>01 — entrance</span><span>the beginning of everything</span></div>
-          <div class="entrance-content">
-            <p class="eyebrow"><span class="live-dot"></span> welcome to my space</p>
-            <h2>not just a portfolio.<br><span>a place to <em>explore.</em></span></h2>
-            <p class="room-lead">to przestrzeń zbudowana z ciekawości. znajdziesz tu projekty, pomysły, eksperymenty i trochę cyfrowego chaosu — wszystko w jednym miejscu.</p>
-            <button class="text-action" type="button" data-go="projects">zacznij eksplorować <span>↓</span></button>
-          </div>
-          <div class="entrance-aside">
-            <div class="orbit-art" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-ring ring-three"></div><div class="orbit-core">k<span>6</span>r8</div><i class="orbit-point point-one"></i><i class="orbit-point point-two"></i></div>
-            <div class="aside-note mono"><span>currently exploring</span><b>ideas / code / design</b></div>
+          <div class="profile-hero">
+            <div class="profile-main">
+              <div class="profile-avatar-frame"><img id="profile-avatar" src="" alt="avatar" hidden><span id="profile-avatar-fallback">K</span><i></i></div>
+              <div class="profile-identity">
+                <p class="eyebrow"><span class="live-dot"></span> PERSONAL SPACE / ONLINE</p>
+                <div class="profile-name-line"><h2 id="profile-name">k6r8</h2><span class="profile-badge" id="profile-badge">CODE</span></div>
+                <p class="profile-handle" id="profile-handle">@k6r8</p>
+                <p class="room-lead" id="profile-bio">tworzę projekty, narzędzia i eksperymenty. sprawdzam pomysły w praktyce i uczę się przez budowanie.</p>
+                <div class="profile-tags" id="profile-tags"><span>code</span><span>design</span><span>experiments</span></div>
+                <div class="profile-actions"><button class="text-action" type="button" data-go="projects">zobacz projekty <span>↗</span></button><button class="profile-secondary-action" type="button" data-go="about">więcej o mnie <span>↓</span></button></div>
+              </div>
+            </div>
+            <aside class="profile-console">
+              <div class="profile-console-head mono"><span>PROFILE / 001</span><span>PUBLIC</span></div>
+              <div class="profile-console-row"><span class="mono">STATUS</span><b id="profile-status">building things</b></div>
+              <div class="profile-console-row"><span class="mono">LOCATION</span><b id="profile-location">internet</b></div>
+              <div class="profile-console-row"><span class="mono">CURRENT FOCUS</span><b id="profile-focus">code / ideas / design</b></div>
+              <div class="profile-console-bottom mono">OPEN DIRECTORY <span>↗</span></div>
+            </aside>
           </div>
           <div class="room-bottom mono"><span>take your time. look around.</span><span>scroll / use the room map</span></div>
         </div>
