@@ -22,17 +22,24 @@
   const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   function renderDeviceDiagnostics() {
     const ua = navigator.userAgent || '';
-    const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Unknown';
-    const platform = /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
+    const browser = /Edg\\//.test(ua) ? 'Edge' : /CriOS/.test(ua) ? 'Chrome iOS' : /FxiOS/.test(ua) ? 'Firefox iOS' : /Firefox\\//.test(ua) ? 'Firefox' : /Chrome\\//.test(ua) ? 'Chrome' : /Safari\\//.test(ua) ? 'Safari' : 'Browser';
+    const platform = /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
     const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
-    set('entry-cpu', navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' logical cores' : 'not exposed');
-    set('entry-memory', navigator.deviceMemory ? '≈ ' + navigator.deviceMemory + ' GB' : 'not exposed');
-    set('entry-resolution', Math.round((screen.width || 0) * (window.devicePixelRatio || 1)) + ' × ' + Math.round((screen.height || 0) * (window.devicePixelRatio || 1)) + ' px');
+    const cores = Number(navigator.hardwareConcurrency);
+    const memory = Number(navigator.deviceMemory);
+    const dpr = Number(window.devicePixelRatio) || 1;
+    const width = Number(screen.width) || 0;
+    const height = Number(screen.height) || 0;
+    let timezone = 'unknown';
+    try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'; } catch {}
+    set('entry-cpu', cores > 0 ? cores + ' logical cores' : 'not exposed by browser');
+    set('entry-memory', memory > 0 ? '≈ ' + memory + ' GB' : 'not exposed by browser');
+    set('entry-resolution', Math.round(width * dpr) + ' × ' + Math.round(height * dpr) + ' px');
     set('entry-browser', browser + ' / ' + platform);
-    set('entry-viewport', window.innerWidth + ' × ' + window.innerHeight + ' / ' + (window.devicePixelRatio || 1) + 'x');
-    set('entry-locale', (navigator.language || 'unknown') + ' / ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'));
+    set('entry-viewport', (window.innerWidth || 0) + ' × ' + (window.innerHeight || 0) + ' / ' + dpr + 'x');
+    set('entry-locale', (navigator.language || 'unknown') + ' / ' + timezone);
     const state = document.querySelector('#diagnostic-state');
-    if (state) state.innerHTML = '<i></i> COMPLETE';
+    if (state) state.innerHTML = '<i></i> READY';
   }
   async function loadProfile() {
     try {
