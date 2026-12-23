@@ -26,3 +26,117 @@
 
 .symbol-b,.symbol-c{color:var(--accent)}
 .theme-violet,.theme-orange,.theme-lime{background:#101d2d}
+
+
+/* mobile repair: safe viewport, readable entry and stable room layouts */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+.entry{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;padding-top:max(20px,env(safe-area-inset-top));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom));padding-left:max(20px,env(safe-area-inset-left))}
+.entry-center.entry-system{flex:none;margin:auto;width:min(690px,100%);padding:clamp(22px,5vh,48px) 0}
+.world{min-height:100vh;min-height:100dvh}
+.room-stage{min-height:0;flex:1 0 auto}
+.room-inner{min-height:calc(100vh - 126px);min-height:calc(100dvh - 126px)}
+.profile-console{min-width:0}
+.project-card,.lab-entry,.link-row,.terminal-window{min-width:0}
+img{max-width:100%}
+button,a,input{touch-action:manipulation}
+@media(max-width:650px){
+  :root{--pad:clamp(17px,5vw,22px)}
+  .entry{justify-content:flex-start;gap:24px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .entry-top,.entry-bottom{width:100%;gap:12px;line-height:1.5}
+  .entry-top span:last-child{text-align:right}
+  .entry-bottom{margin-top:auto}
+  .entry-center.entry-system{gap:13px;padding:clamp(18px,4vh,32px) 0}
+  .entry-system-brand{font-size:7px;letter-spacing:.1em;gap:12px}
+  .entry-system-brand span:last-child{text-align:right}
+  .entry-system-title{padding-left:13px}
+  .entry-system-title h1{font-size:clamp(35px,10vw,46px);overflow-wrap:anywhere}
+  .entry-system-title p{font-size:10px}
+  .entry-diagnostics{box-shadow:none}
+  .diagnostic-head,.diagnostic-foot{padding:9px 10px;font-size:7px}
+  .diagnostic-head{align-items:center}
+  .diagnostic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .diagnostic-cell{padding:10px 9px;min-height:57px}
+  .diagnostic-cell:nth-child(3n){border-right:1px solid #1d3047}
+  .diagnostic-cell:nth-child(2n){border-right:0}
+  .diagnostic-cell:nth-last-child(-n+3){border-bottom:1px solid #1d3047}
+  .diagnostic-cell:nth-last-child(-n+2){border-bottom:0}
+  .diagnostic-cell>span{font-size:6px;letter-spacing:.04em;line-height:1.4}
+  .diagnostic-cell strong{font-size:clamp(8px,2.4vw,9px);white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  .diagnostic-foot{font-size:6px;line-height:1.5}
+  .entry-system .enter-button{min-height:46px}
+  .entry-system .entry-hint{margin:0;font-size:7px}
+  .room-stage{min-height:0}
+  .room-inner{min-height:calc(100vh - 114px);min-height:calc(100dvh - 114px);padding-top:22px;padding-bottom:22px}
+  .room-meta{font-size:7px;line-height:1.5;gap:10px}
+  .room-meta span:first-child{flex:none}
+  .room-meta span:last-child{max-width:58%;overflow-wrap:anywhere}
+  .profile-hero{display:flex;flex-direction:column;align-items:stretch;gap:28px;padding:42px 0 42px}
+  .profile-main{align-items:flex-start;gap:15px}
+  .profile-avatar-frame{width:clamp(64px,19vw,82px);height:clamp(64px,19vw,82px);padding:4px}
+  .profile-avatar-frame:before{inset:7px}
+  .profile-identity{flex:1;min-width:0}
+  .profile-identity .eyebrow{font-size:7px;letter-spacing:.08em;margin-bottom:12px}
+  .profile-name-line{gap:8px}
+  .profile-name-line h2{font-size:clamp(30px,8.5vw,43px);overflow-wrap:anywhere}
+  .profile-badge{font-size:7px;padding:3px 6px}
+  .profile-handle{margin:7px 0 14px;font-size:9px}
+  .profile-identity .room-lead{font-size:11px;line-height:1.75;overflow-wrap:anywhere}
+  .profile-tags{gap:5px;margin-top:14px}
+  .profile-tags span{font-size:7px;padding:4px 6px}
+  .profile-actions{gap:17px}
+  .profile-actions .text-action{margin-top:22px}
+  .profile-secondary-action{font-size:8px}
+  .profile-console{width:100%;max-width:none;margin:0;padding:14px}
+  .profile-console-row{padding:12px 0}
+  .profile-console-row>b{font-size:10px;overflow-wrap:anywhere}
+  .section-intro-row{padding:42px 0 24px}
+  .section-intro-row h2{font-size:clamp(36px,10vw,52px)}
+  .section-intro-row>.room-lead{font-size:11px;line-height:1.75}
+  .project-toolbar{margin-bottom:14px}
+  .filter-list{width:100%;flex-wrap:wrap;gap:4px}
+  .filter-button{padding:7px 9px}
+  .project-total{align-self:flex-end}
+  .project-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .project-card{grid-template-columns:minmax(0,1fr)}
+  .project-visual{min-height:150px;aspect-ratio:16/7}
+  .project-card-content{padding:14px}
+  .project-title{font-size:17px}
+  .project-summary{font-size:10px}
+  .project-tag{font-size:7px}
+  .about-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  .about-quote{padding:20px}
+  .fact-row{grid-template-columns:minmax(0,1fr);gap:7px}
+  .fact-row p{font-size:11px}
+  .lab-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .lab-entry{min-height:0;padding:17px}
+  .link-row{grid-template-columns:24px minmax(0,1fr) 22px;gap:9px;padding:17px 2px}
+  .link-main{min-width:0}
+  .link-main b,.link-main small{overflow-wrap:anywhere}
+  .terminal-window{width:100%;margin-bottom:28px}
+  .terminal-form{flex-wrap:nowrap}
+  .terminal-form label{font-size:7px}
+  .terminal-form input{width:1px}
+  .world-footer{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));gap:8px}
+  .room-bottom{font-size:6px;line-height:1.6;flex-wrap:wrap}
+  .room-map{top:calc(58px + env(safe-area-inset-top));right:10px;max-height:calc(100dvh - 80px);overflow-y:auto}
+  .project-dialog{max-height:calc(100dvh - 24px)}
+}
+@media(max-width:380px){
+  .entry-system-brand{font-size:6px}
+  .diagnostic-cell{padding:8px 7px}
+  .profile-main{gap:11px}
+  .profile-name-line h2{font-size:29px}
+  .profile-actions{align-items:flex-start;flex-direction:column;gap:12px}
+  .profile-actions .text-action{margin-top:18px}
+  .section-intro-row h2{font-size:35px}
+  .world-footer{font-size:6px}
+}
+@media(max-height:700px) and (max-width:650px){
+  .entry{gap:10px}
+  .entry-center.entry-system{padding:12px 0;gap:9px}
+  .entry-system-title h1{font-size:34px;margin:5px 0}
+  .diagnostic-cell{min-height:48px;padding:7px}
+  .diagnostic-cell>span{margin-bottom:3px}
+  .entry-system .enter-button{min-height:42px;padding:10px 13px}
+}
