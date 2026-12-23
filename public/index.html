@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261223-4">
+  <link rel="stylesheet" href="/styles.css?v=20261223-5">
   <script>
   (() => {
     const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
@@ -185,7 +185,7 @@
       </section>
     </main>
 
-    <footer class="world-footer mono"><span>k6r8.space <i>·</i> personal digital space</span><span id="world-clock">local time / --:--</span><div class="room-switch"><button type="button" id="prev-room" aria-label="poprzedni pokój">←</button><span id="room-counter">01 / 06</span><button type="button" id="next-room" aria-label="następny pokój">→</button></div></footer>
+    <footer class="world-footer mono"><span class="footer-signature">k6r8.space <i>·</i> personal digital space</span><span id="world-clock">local time / --:--</span><nav class="room-switch" aria-label="nawigacja między pokojami"><button class="room-switch-prev" type="button" id="prev-room" aria-label="poprzedni pokój"><span class="room-switch-icon" aria-hidden="true">←</span><span class="room-switch-copy"><small>wróć do</small><b id="prev-room-label">początek</b></span></button><span id="room-counter">01 / 06</span><button class="room-switch-next" type="button" id="next-room" aria-label="przejdź do następnego pokoju"><span class="room-switch-copy"><small>przejdź do następnego pokoju</small><b id="next-room-label">projects</b></span><span class="room-switch-icon" aria-hidden="true">→</span></button></nav></footer>
   </div>
 
   <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title"><button type="button" class="dialog-close" aria-label="zamknij">×</button><div class="dialog-art" id="dialog-art"></div><div class="dialog-content"><p class="mono" id="dialog-category"></p><h2 id="dialog-title"></h2><p id="dialog-description"></p><div class="dialog-tags" id="dialog-tags"></div><div class="dialog-links" id="dialog-links"></div></div></dialog>
