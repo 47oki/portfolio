@@ -135,7 +135,7 @@
   });
 
   const coverMarkup = project => {
-    const theme = ['lime','blue','violet','orange'].includes(project.theme) ? project.theme : 'lime';
+    const theme = 'blue';
     if (project.coverImage) return '<div class="project-visual theme-' + theme + '"><img src="' + escapeHTML(project.coverImage) + '" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>';
     return '<div class="project-visual theme-' + theme + '"><div class="visual-topline"><span>' + escapeHTML(project.category || 'project') + '</span><span>k6r8 / ' + escapeHTML(project.year || '2026') + '</span></div><div class="visual-orb"></div><div class="visual-glyph">' + escapeHTML((project.title || 'k6').slice(0,2).toLowerCase()) + '</div></div>';
   };
