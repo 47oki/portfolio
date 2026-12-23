@@ -1,138 +1,204 @@
 (() => {
-  const grid = document.querySelector('#project-grid');
-  const count = document.querySelector('#project-count');
-  const filters = [...document.querySelectorAll('.filter-button')];
+  const rooms = ['entrance','projects','about','laboratory','links','terminal'];
+  const labels = ['entrance','projects','about','laboratory','links','terminal'];
+  const entry = document.querySelector('#entry');
+  const world = document.querySelector('#world');
+  const enterButton = document.querySelector('#enter-button');
+  const map = document.querySelector('#room-map');
+  const mapToggle = document.querySelector('#map-toggle');
+  const mapClose = document.querySelector('#map-close');
+  const panels = [...document.querySelectorAll('[data-room-panel]')];
+  const mapLinks = [...document.querySelectorAll('.map-list a')];
+  const projectGrid = document.querySelector('#project-grid');
   const dialog = document.querySelector('#project-dialog');
   const toast = document.querySelector('#toast');
+  let activeRoom = 'entrance';
   let projects = [];
   let activeFilter = 'all';
   let toastTimer;
 
-  const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-  const categoryKey = (project) => {
-    const haystack = `${project.category || ''} ${(project.tags || []).join(' ')}`.toLowerCase();
-    if (/web|html|css|javascript|ui|frontend/.test(haystack)) return 'web';
-    if (/tool|discord|bot|desktop|automation|python|node|app/.test(haystack)) return 'tools';
+  const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const categoryKey = project => {
+    const value = (project.category || '') + ' ' + (project.tags || []).join(' ');
+    if (/web|html|css|javascript|ui|frontend/i.test(value)) return 'web';
+    if (/tool|discord|bot|desktop|automation|python|node|app/i.test(value)) return 'tools';
     return 'labs';
   };
-  const coverMarkup = (project, dialogMode = false) => {
-    const theme = ['lime', 'blue', 'violet', 'orange'].includes(project.theme) ? project.theme : 'lime';
-    if (project.coverImage) {
-      return `<div class="project-visual theme-${theme}${dialogMode ? ' dialog-cover' : ''}"><img src="${escapeHTML(project.coverImage)}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`;
-    }
-    const label = escapeHTML(project.category || 'projekt');
-    const glyph = escapeHTML((project.title || 'k6r8').slice(0, 2).toLowerCase());
-    return `<div class="project-visual theme-${theme}"><div class="visual-topline"><span>${label}</span><span class="visual-index">k6r8 / ${escapeHTML(String(project.year || '2026'))}</span></div><div class="mini-browser"><div class="mini-browser-top"><i></i><i></i><i></i><span></span></div><div class="mini-layout"><div class="mini-sidebar"><span></span><span></span><span></span><span></span><span></span></div><div class="mini-content"><span class="mini-label">${escapeHTML(project.slug || 'new-project')}</span><span class="mini-heading"></span><span class="mini-heading small"></span><div class="mini-cards"><span></span><span></span><span></span></div></div></div></div><div class="visual-orb"></div><div class="visual-glyph">${glyph}</div></div>`;
-  };
-  const cardMarkup = (project, index) => `<article class="project-card${project.featured ? ' is-featured' : ''}" tabindex="0" role="button" aria-label="Otwórz opis projektu ${escapeHTML(project.title)}" data-project-id="${escapeHTML(project.id)}" data-category="${categoryKey(project)}">${coverMarkup(project)}<div class="project-card-content">${project.featured ? '<div class="project-featured-label"><span>✳</span> wyróżniony projekt</div>' : ''}<div class="project-meta"><span class="project-category">${escapeHTML(project.category || 'projekt')}</span><span class="project-state">${escapeHTML(project.status || 'w rozwoju')}</span></div><div class="project-title-row"><h3 class="project-title">${escapeHTML(project.title)}</h3><span class="project-arrow" aria-hidden="true">↗</span></div><p class="project-summary">${escapeHTML(project.summary || '')}</p><div class="project-tags">${(project.tags || []).slice(0, 4).map((tag) => `<span class="project-tag">${escapeHTML(tag)}</span>`).join('')}</div></div></article>`;
-
-  function renderProjects() {
-    const filtered = projects.filter((project) => activeFilter === 'all' || categoryKey(project) === activeFilter);
-    count.textContent = String(filtered.length).padStart(2, '0');
-    const allCount = document.querySelector('#all-project-count');
-    if (allCount) allCount.textContent = String(projects.length).padStart(2, '0');
-    if (!filtered.length) {
-      grid.innerHTML = `<div class="empty-projects">${projects.length ? 'w tej kategorii jeszcze nic nie ma.' : 'portfolio dopiero nabiera kształtu. nowe projekty pojawią się tutaj.'}</div>`;
-      return;
-    }
-    grid.innerHTML = filtered.map(cardMarkup).join('');
-  }
-
-  async function loadProjects() {
-    try {
-      const response = await fetch('/api/projects', { cache: 'no-store', headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('Błąd pobierania');
-      projects = await response.json();
-      renderProjects();
-    } catch {
-      grid.innerHTML = '<div class="empty-projects">nie udało się pobrać projektów. odśwież stronę za chwilę.</div>';
-      count.textContent = '—';
-    }
-  }
-
-  function showToast(message) {
+  const showToast = message => {
     toast.textContent = message;
     toast.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
+  };
+  function enterSpace() {
+    entry.classList.add('is-gone');
+    world.classList.add('is-ready');
+    world.setAttribute('aria-hidden','false');
+    setTimeout(() => { entry.hidden = true; }, 900);
+    if (!location.hash) history.replaceState(null,'','#entrance');
   }
+  function navigate(room, updateHash = true) {
+    if (!rooms.includes(room)) room = 'entrance';
+    activeRoom = room;
+    panels.forEach(panel => panel.classList.toggle('is-active', panel.dataset.roomPanel === room));
+    mapLinks.forEach(link => {
+      const current = link.dataset.room === room;
+      link.classList.toggle('is-current', current);
+      if (current) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+    });
+    const index = rooms.indexOf(room);
+    document.querySelector('#current-location').textContent = 'room ' + String(index + 1).padStart(2,'0') + ' / ' + room;
+    document.querySelector('#room-counter').textContent = String(index + 1).padStart(2,'0') + ' / 06';
+    document.querySelector('#prev-room').disabled = index === 0;
+    document.querySelector('#next-room').disabled = index === rooms.length - 1;
+    closeMap();
+    if (updateHash && location.hash !== '#' + room) history.pushState({room},'', '#' + room);
+    document.querySelector('.room-stage').scrollTop = 0;
+  }
+  function openMap() {
+    map.classList.add('is-open');
+    mapToggle.setAttribute('aria-expanded','true');
+    mapToggle.querySelector('b').textContent = '×';
+  }
+  function closeMap() {
+    map.classList.remove('is-open');
+    mapToggle.setAttribute('aria-expanded','false');
+    mapToggle.querySelector('b').textContent = '＋';
+  }
+  enterButton.addEventListener('click', enterSpace);
+  document.addEventListener('keydown', event => {
+    if (!entry.classList.contains('is-gone') && (event.key === 'Enter' || event.key === ' ')) {
+      if (event.target === enterButton) return;
+      event.preventDefault(); enterSpace();
+    }
+    if (event.key === 'Escape') closeMap();
+    if (event.altKey && event.key.toLowerCase() === 'm') { event.preventDefault(); map.classList.contains('is-open') ? closeMap() : openMap(); }
+  });
+  mapToggle.addEventListener('click', () => map.classList.contains('is-open') ? closeMap() : openMap());
+  mapClose.addEventListener('click', closeMap);
+  mapLinks.forEach(link => link.addEventListener('click', event => { event.preventDefault(); navigate(link.dataset.room); }));
+  document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.go)));
+  document.querySelector('#prev-room').addEventListener('click', () => navigate(rooms[Math.max(0, rooms.indexOf(activeRoom) - 1)]));
+  document.querySelector('#next-room').addEventListener('click', () => navigate(rooms[Math.min(rooms.length - 1, rooms.indexOf(activeRoom) + 1)]));
+  document.querySelector('.wordmark').addEventListener('click', event => { event.preventDefault(); navigate('entrance'); });
+  window.addEventListener('popstate', () => {
+    if (!entry.classList.contains('is-gone')) enterSpace();
+    navigate(location.hash.slice(1) || 'entrance', false);
+  });
+  window.addEventListener('hashchange', () => {
+    const room = location.hash.slice(1);
+    if (rooms.includes(room) && room !== activeRoom) {
+      if (!entry.classList.contains('is-gone')) enterSpace();
+      navigate(room, false);
+    }
+  });
 
+  const coverMarkup = project => {
+    const theme = ['lime','blue','violet','orange'].includes(project.theme) ? project.theme : 'lime';
+    if (project.coverImage) return '<div class="project-visual theme-' + theme + '"><img src="' + escapeHTML(project.coverImage) + '" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>';
+    return '<div class="project-visual theme-' + theme + '"><div class="visual-topline"><span>' + escapeHTML(project.category || 'project') + '</span><span>k6r8 / ' + escapeHTML(project.year || '2026') + '</span></div><div class="visual-orb"></div><div class="visual-glyph">' + escapeHTML((project.title || 'k6').slice(0,2).toLowerCase()) + '</div></div>';
+  };
+  const cardMarkup = project => '<article class="project-card" tabindex="0" role="button" aria-label="otwórz opis projektu ' + escapeHTML(project.title) + '" data-project-id="' + escapeHTML(project.id) + '">' + coverMarkup(project) + '<div class="project-card-content"><div class="project-meta"><span>' + escapeHTML(project.category || 'project') + '</span><span class="project-state">' + escapeHTML(project.status || 'in progress') + '</span></div><div class="project-title-row"><h3 class="project-title">' + escapeHTML(project.title) + '</h3><span class="project-arrow">↗</span></div><p class="project-summary">' + escapeHTML(project.summary || '') + '</p><div class="project-tags">' + (project.tags || []).slice(0,3).map(tag => '<span class="project-tag">' + escapeHTML(tag) + '</span>').join('') + '</div></div></article>';
+  function renderProjects() {
+    const filtered = projects.filter(project => activeFilter === 'all' || categoryKey(project) === activeFilter);
+    document.querySelector('#project-count').textContent = String(filtered.length).padStart(2,'0');
+    document.querySelector('#all-project-count').textContent = String(projects.length).padStart(2,'0');
+    projectGrid.innerHTML = filtered.length ? filtered.map(cardMarkup).join('') : '<p class="empty-projects">' + (projects.length ? 'no entries in this category yet.' : 'archive is waiting for its first entries.') + '</p>';
+  }
+  async function loadProjects() {
+    try {
+      const response = await fetch('/api/projects', {cache:'no-store',headers:{Accept:'application/json'}});
+      if (!response.ok) throw new Error('request failed');
+      projects = await response.json();
+      renderProjects();
+    } catch {
+      projectGrid.innerHTML = '<p class="empty-projects">could not load the archive. try again in a moment.</p>';
+      document.querySelector('#project-count').textContent = '—';
+    }
+  }
   function openProject(id) {
-    const project = projects.find((item) => item.id === id);
+    const project = projects.find(item => item.id === id);
     if (!project) return;
-    const art = document.querySelector('#dialog-art');
-    art.innerHTML = coverMarkup(project).replace('project-visual', 'project-visual dialog-visual');
-    document.querySelector('#dialog-category').textContent = `${project.category || 'projekt'} / ${project.year || ''}`;
+    document.querySelector('#dialog-art').innerHTML = coverMarkup(project);
+    document.querySelector('#dialog-category').textContent = (project.category || 'project') + ' / ' + (project.year || '');
     document.querySelector('#dialog-title').textContent = project.title;
     document.querySelector('#dialog-description').textContent = project.description || project.summary || '';
-    document.querySelector('#dialog-tags').innerHTML = (project.tags || []).map((tag) => `<span>${escapeHTML(tag)}</span>`).join('');
+    document.querySelector('#dialog-tags').innerHTML = (project.tags || []).map(tag => '<span>' + escapeHTML(tag) + '</span>').join('');
     const links = [];
-    if (project.url) links.push(`<a class="dialog-link" href="${escapeHTML(project.url)}" target="_blank" rel="noreferrer">otwórz projekt ↗</a>`);
-    if (project.github) links.push(`<a class="dialog-link" href="${escapeHTML(project.github)}" target="_blank" rel="noreferrer">zobacz kod ↗</a>`);
+    if (project.url) links.push('<a class="dialog-link" href="' + escapeHTML(project.url) + '" target="_blank" rel="noreferrer">open project ↗</a>');
+    if (project.github) links.push('<a class="dialog-link" href="' + escapeHTML(project.github) + '" target="_blank" rel="noreferrer">source code ↗</a>');
     document.querySelector('#dialog-links').innerHTML = links.join('');
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open','');
   }
-
-  filters.forEach((button) => button.addEventListener('click', () => {
+  document.querySelectorAll('.filter-button').forEach(button => button.addEventListener('click', () => {
     activeFilter = button.dataset.filter;
-    filters.forEach((item) => item.classList.toggle('is-active', item === button));
+    document.querySelectorAll('.filter-button').forEach(item => item.classList.toggle('is-active', item === button));
     renderProjects();
   }));
-  grid.addEventListener('click', (event) => {
+  projectGrid.addEventListener('click', event => {
     const card = event.target.closest('[data-project-id]');
     if (card) openProject(card.dataset.projectId);
   });
-  grid.addEventListener('keydown', (event) => {
+  projectGrid.addEventListener('keydown', event => {
     if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-project-id]')) {
-      event.preventDefault();
-      openProject(event.target.dataset.projectId);
+      event.preventDefault(); openProject(event.target.dataset.projectId);
     }
   });
   document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
 
-  document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
-    const value = button.dataset.copy;
+  document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(value);
-      document.querySelector('#copy-feedback').textContent = `skopiowano nick discord: ${value}`;
-      showToast('nick discord skopiowany');
+      await navigator.clipboard.writeText(button.dataset.copy);
+      document.querySelector('#copy-feedback').textContent = 'copied: ' + button.dataset.copy;
+      showToast('discord username copied');
     } catch {
-      document.querySelector('#copy-feedback').textContent = `nick discord: ${value}`;
-      showToast(`discord: ${value}`);
+      document.querySelector('#copy-feedback').textContent = 'discord: ' + button.dataset.copy;
+      showToast('discord: ' + button.dataset.copy);
     }
   }));
 
-  const navToggle = document.querySelector('.mobile-menu-toggle');
-  const nav = document.querySelector('.desktop-nav');
-  navToggle.addEventListener('click', () => {
-    const open = nav.classList.toggle('is-open');
-    navToggle.setAttribute('aria-expanded', String(open));
-    navToggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
+  const output = document.querySelector('#terminal-output');
+  const input = document.querySelector('#terminal-input');
+  const form = document.querySelector('#terminal-form');
+  const print = (text, className = '') => {
+    const line = document.createElement('p');
+    if (className) line.className = className;
+    line.textContent = text;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  };
+  const commands = {
+    help: () => ['available commands:', 'help       show this list', 'rooms      list all rooms', 'go <room>  enter a room', 'projects   open the project archive', 'about      about this space', 'clear      clear terminal'],
+    rooms: () => rooms.map((room,index) => String(index + 1).padStart(2,'0') + '  ' + room),
+    projects: () => { navigate('projects'); return ['opening room 02 / projects']; },
+    about: () => { navigate('about'); return ['opening room 03 / about']; },
+    clear: () => { output.innerHTML = ''; return []; }
+  };
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const raw = input.value.trim();
+    if (!raw) return;
+    print('visitor@k6r8 ~ $ ' + raw);
+    input.value = '';
+    const [command, ...args] = raw.toLowerCase().split(/\s+/);
+    if (commands[command]) commands[command]().forEach(line => print(line));
+    else if (command === 'go') {
+      const target = args.join(' ');
+      const index = rooms.indexOf(target);
+      if (index >= 0) { navigate(target); print('opening room ' + String(index + 1).padStart(2,'0') + ' / ' + target); }
+      else print('unknown room. type "rooms" to see the directory.');
+    } else print('command not found: ' + command + '. type "help" for available commands.');
   });
-  nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-    nav.classList.remove('is-open');
-    navToggle.setAttribute('aria-expanded', 'false');
-  }));
-
-  const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 }) : null;
-  document.querySelectorAll('.reveal').forEach((node) => revealObserver ? revealObserver.observe(node) : node.classList.add('is-visible'));
-  const glow = document.querySelector('.pointer-glow');
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    window.addEventListener('pointermove', (event) => {
-      glow.style.left = `${event.clientX}px`;
-      glow.style.top = `${event.clientY}px`;
-      glow.style.opacity = '1';
-    }, { passive: true });
+  function updateClock() {
+    const now = new Date();
+    document.querySelector('#world-clock').textContent = 'local time / ' + now.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   }
-  document.querySelector('#year').textContent = new Date().getFullYear();
+  updateClock();
+  setInterval(updateClock,30000);
+  const initialRoom = location.hash.slice(1);
+  if (rooms.includes(initialRoom) && initialRoom !== 'entrance') {
+    enterSpace(); navigate(initialRoom,false);
+  } else navigate('entrance',false);
   loadProjects();
 })();
