@@ -220,3 +220,100 @@ html,body{background-color:#07090d!important;color:#f1f5fb}
     padding: 16px 0 0;
   }
 }
+
+
+/* room navigation: larger, clearer next-step controls */
+.world-footer {
+  min-height: 76px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.room-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.room-switch button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+  border: 1px solid #29415e;
+  background: #0a111b;
+  color: #dce9f8;
+  text-align: left;
+  transition: background .2s, border-color .2s, color .2s, transform .2s;
+}
+.room-switch button:hover:not(:disabled) {
+  border-color: #55aaff;
+  background: #0e1b2b;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.room-switch button:disabled {
+  opacity: .38;
+  cursor: default;
+}
+.room-switch-icon {
+  color: #55aaff;
+  font: 20px/1 var(--mono);
+}
+.room-switch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.room-switch-copy small {
+  color: #7f95b0;
+  font: 7px var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.room-switch-copy b {
+  color: #edf5ff;
+  font: 10px var(--mono);
+  font-weight: 500;
+  text-transform: lowercase;
+}
+.room-switch-next {
+  min-width: 190px;
+  justify-content: space-between;
+  border-color: #367fbd !important;
+  background: #0b1a2a !important;
+}
+.room-switch-next .room-switch-copy small {
+  color: #91b9df;
+}
+#room-counter {
+  min-width: 48px;
+  color: #9aacc2;
+  font: 9px var(--mono);
+  text-align: center;
+}
+@media (max-width: 650px) {
+  .world-footer {
+    min-height: 74px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-top: 9px;
+    padding-bottom: max(9px, env(safe-area-inset-bottom));
+  }
+  .footer-signature { display: none; }
+  .room-switch {
+    width: 100%;
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .room-switch button {
+    min-height: 43px;
+    flex: 1;
+    gap: 8px;
+    padding: 7px 9px;
+  }
+  .room-switch-next { min-width: 0; }
+  .room-switch-copy small { font-size: 6px; }
+  .room-switch-copy b { font-size: 9px; }
+  .room-switch-icon { font-size: 18px; }
+  #room-counter { min-width: 39px; font-size: 8px; }
+}
